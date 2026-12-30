@@ -1,4 +1,22 @@
-[English](README.md) | [简体中文](README_Simplified_Chinese.md) | [繁體中文](README_Classical_Chinese.md)
+<p align="center">
+  <img width="100%" src="https://repository-images.githubusercontent.com/1355479007/ab1dac8d-31d4-484e-a87e-910eec4788df" alt="Keyboard Test · Anan Island pixel art">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Built%20with-HTML-32699a?style=flat-square&amp;labelColor=1e3553" alt="Built with · HTML">
+  <img src="https://img.shields.io/badge/Layout-108%20keys-137768?style=flat-square&amp;labelColor=1e3553" alt="Layout · 108 keys">
+</p>
+
+<p align="center">
+  <strong><a href="https://game.anan666.cn/Keyboard-Test/">Try it</a> · <a href="#user-content-guide">Guide</a> · <a href="keyboard-tester.html">Source</a> · <a href="LICENSE">License</a> · <a href="https://github.com/Anan-up#user-content-01-studio">Anan Island</a></strong><br>
+  <sub>English · <a href="README_Simplified_Chinese.md">Simplified Chinese</a> · <a href="README_Classical_Chinese.md">Traditional Chinese</a></sub>
+</p>
+
+> **Design note** · Hold two keys, then release just one. The key you let go turns gray while the other stays black, so a single glance tells you what you’ve tested and what’s still down.
+
+<a name="guide"></a>
+
+# Keyboard Test
 
 A single HTML file implements a **full-size 108-key keyboard testing tool** that monitors key presses in real time and provides APM (Actions Per Minute) statistics and visualization.
 
