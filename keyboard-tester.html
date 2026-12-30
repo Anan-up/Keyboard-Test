@@ -1,335 +1,452 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>键盘测试 · 全尺寸 108 键</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>键盘测试器 v0.2 · 108 / 104 / 87 键</title>
 <style>
   :root {
-    --u: clamp(24px, 4.3vw, 50px);
-    --gap: 6px;
-    --ink: #111111;
-    --line: #e6e6e6;
-    --muted: #9a9a9a;
-    --bg: #ffffff;
-    --radius: 7px;
-  }
-
-  * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--ink);
+    --bg: #f5f7fb;
+    --surface: #fff;
+    --ink: #182338;
+    --muted: #5e6d83;
+    --line: #dfe5ee;
+    --soft: #edf1f7;
+    --accent: #265de2;
+    --active: #2359d9;
+    --hit: #dce9ff;
+    --hit-text: #1745ae;
+    --hit-edge: #a3bef5;
+    --green: #0b946e;
+    --board: #e2e7ef;
+    --frame: #cbd3df;
+    --cap: #fff;
+    --mod: #f1f4fa;
+    --edge: #bdc7d5;
+    --legend: #26344b;
+    --shadow: 0 2px 5px #1a315206;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-      "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .wrap {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 32px 20px 48px;
-  }
-
-  header { text-align: center; margin-bottom: 22px; }
-
-  header h1 {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    margin: 0 0 6px;
-  }
-
-  header p {
-    margin: 0;
-    font-size: 13px;
-    color: var(--muted);
-    letter-spacing: 0.3px;
-  }
-
-  /* ---------- 顶部：曲线图 + 统计区 ---------- */
-  .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: stretch;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .stats {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-content: center;
-    gap: 10px 14px;
-  }
-
-  .stat {
-    min-width: 96px;
-    padding: 12px 18px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    text-align: center;
-    background: #fff;
-  }
-
-  .stat .num {
-    font-size: 26px;
-    font-weight: 700;
-    line-height: 1.1;
+      "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
     font-variant-numeric: tabular-nums;
   }
 
-  .stat .lbl {
-    margin-top: 4px;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101521;
+      --surface: #1a2231;
+      --ink: #f0f4fc;
+      --muted: #aab8cf;
+      --line: #323e53;
+      --soft: #273246;
+      --accent: #89aeff;
+      --active: #285fde;
+      --hit: #264477;
+      --hit-text: #e2ebff;
+      --hit-edge: #4b6abc;
+      --green: #41d8af;
+      --board: #1b2432;
+      --frame: #364358;
+      --cap: #354155;
+      --mod: #2a3548;
+      --edge: #121927;
+      --legend: #f2f6ff;
+    }
   }
 
-  .stat.accent .num { color: var(--ink); }
-
-  /* 锁定指示灯 */
-  .locks {
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    max-width: 1264px;
+    margin: auto;
+    padding: clamp(24px, 6vh, 64px) 32px 24px;
+    font-size: 14px;
+  }
+  svg { display: block; flex: none; }
+  button, input { cursor: pointer; accent-color: var(--active); }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 15px;
+    height: 38px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  button:hover { color: var(--accent); border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  header, .title, .actions, .board-head, .locks, .lock, .legend, footer, .status, .tip {
     display: flex;
-    gap: 22px;
-    margin-bottom: 16px;
     align-items: center;
   }
-  .lock {
+  header, .board-head, footer { justify-content: space-between; gap: 16px; }
+  .title { gap: 12px; }
+  h1 { margin: 0; font-size: 25px; letter-spacing: .02em; line-height: 1.3; }
+  .brand {
+    background: var(--active);
+    color: white;
+    border-radius: 11px;
+    padding: 8px;
+    box-shadow: 0 2px 4px #1442ab24;
+  }
+  .status { color: var(--muted); font-size: 13px; gap: 8px; margin-left: 6px; }
+  .status::before, .led {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 12%, transparent);
+  }
+  .paused .status::before { background: #e19b24; box-shadow: 0 0 0 3px #e19b2422; }
+  .actions { gap: 10px; }
+  .paused #pauseBtn { color: #fff; background: var(--active); border-color: var(--active); }
+
+  /* 统计区尺寸固定，最近按键的长度不改变曲线宽度。 */
+  .stats {
+    display: grid;
+    grid-template-columns: 2.3fr 1.05fr 1fr 1.15fr 1.3fr;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    border-radius: 16px;
+    margin: 26px 0 30px;
+    padding: 24px 0;
+  }
+  .stat {
+    padding: 0 clamp(14px, 2.1vw, 30px);
+    min-width: 0;
+    border-left: 1px solid var(--line);
+  }
+  .rate { display: flex; gap: 16px; border: 0; }
+  #apmChart { flex: 1; min-width: 0; width: 0; height: 88px; }
+  .label, .detail { color: var(--muted); font-size: 13px; line-height: 20px; white-space: nowrap; }
+  .value {
+    font: 600 32px/46px "Segoe UI", system-ui, "Microsoft YaHei", sans-serif;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0;
+  }
+  #apm { color: var(--accent); }
+  .detail { font-size: 12px; }
+  .detail b { color: var(--ink); font-weight: 600; }
+  .toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; width: fit-content; }
+  #countRepeat { width: 14px; height: 14px; margin: 0; }
+  .unit { font-size: 15px; line-height: 1; font-weight: 500; color: var(--muted); }
+  .track { height: 6px; border-radius: 6px; background: var(--soft); margin-top: 10px; }
+  .track > div { height: 100%; background: var(--accent); border-radius: inherit; width: 0; }
+  #last { font-size: 25px; }
+  #last, #diagnostics, #total { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+
+  .board-head { margin-bottom: 14px; }
+  .layouts {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    gap: 2px;
+    background: var(--soft);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .layouts button {
+    height: 30px;
+    padding: 0 17px;
     font-size: 13px;
     color: var(--muted);
-    user-select: none;
+    box-shadow: none;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
   }
-  .led {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    border: 1.5px solid var(--line);
-    background: #fff;
-    transition: background .12s, border-color .12s, box-shadow .12s;
+  .layouts button:hover, .layouts button[aria-pressed="true"] { color: var(--accent); }
+  .layouts button[aria-pressed="true"] {
+    background: var(--surface);
+    font-weight: 600;
+    box-shadow: 0 1px 4px #172e5420;
   }
+  .locks { gap: 24px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .lock { gap: 8px; }
+  .lock:not(.on) .led { background: var(--frame); box-shadow: inset 0 0 0 1px #7788a333; }
   .lock.on { color: var(--ink); }
-  .lock.on .led {
-    background: var(--ink);
-    border-color: var(--ink);
-    box-shadow: 0 0 0 3px rgba(17,17,17,0.08);
-  }
 
-  .toolbar { display: flex; gap: 10px; margin-bottom: 18px; }
-  button.reset {
-    border: 1px solid var(--line);
-    background: #fff;
-    color: var(--ink);
-    font-size: 12px;
-    padding: 8px 16px;
-    border-radius: 9px;
-    cursor: pointer;
-    letter-spacing: 0.5px;
-    transition: background .12s, border-color .12s;
+  /* 横向滚动只发生在键盘内部。一个 step 包含键帽和右侧间隙。 */
+  .kb-scroll { overflow-x: auto; padding-bottom: 12px; scrollbar-width: thin; }
+  .keyboard {
+    container-type: inline-size;
+    min-width: 728px;
+    user-select: none;
+    border-radius: 19px;
+    padding: clamp(13px, 1.55vw, 21px);
+    background: var(--board);
+    border: 1px solid var(--frame);
+    box-shadow: inset 0 1px 1px #ffffff55, 0 3px 0 var(--frame), 0 7px 8px -5px #23324e33;
   }
-  button.reset:hover { background: #f6f6f6; border-color: #d8d8d8; }
-  button.reset:active { background: #efefef; }
-
-  /* ---------- APM 曲线（缩小版，置于统计区左侧） ---------- */
-  .chart-panel {
-    width: 300px;
-    padding: 10px 12px 6px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
-  }
-  .chart-head {
+  .keyboard.compact { min-width: 600px; max-width: 1000px; margin: auto; }
+  .body {
+    --gap: clamp(4px, .61cqi, 7px);
+    --group: calc(2.45 * var(--gap));
+    --step: calc((100cqi + 3 * var(--gap) - 2 * var(--group)) / 22);
+    --u: calc(var(--step) - var(--gap));
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 4px;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.5px;
   }
-  .chart-head b { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
-  #apmChart { width: 100%; height: 62px; display: block; }
-
-  /* ---------- 键盘 ---------- */
-  .kb-scroll { width: 100%; text-align: center; padding: 0 32px 8px; }
-  .keyboard {
-    display: inline-flex;
-    flex-direction: column;
-    gap: var(--gap);
+  .compact .body { --step: calc((100cqi + 2 * var(--gap) - var(--group)) / 18); }
+  @supports not (width: 1cqi) {
+    .body, .compact .body { --gap: 5px; --step: clamp(31px, 4vw, 51px); }
   }
-
-  .row {
-    display: flex;
-    gap: var(--gap);
-  }
-  .numpad-col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-  }
-
-  .body {
-    display: flex;
-    gap: var(--gap);
-    align-items: flex-start;
-  }
-
-  .main, .nav, .numpad { display: flex; flex-direction: column; gap: var(--gap); }
-
+  .main, .nav, .numpad-col, .row { display: flex; gap: var(--gap); }
+  .main, .nav, .numpad-col { flex-direction: column; }
+  .row:first-child { margin-bottom: calc(var(--gap) * .85); }
+  .row.empty { height: var(--u); }
+  .empty .key { display: none; }
   .numpad {
     display: grid;
     grid-template-columns: repeat(4, var(--u));
     grid-auto-rows: var(--u);
     gap: var(--gap);
   }
-
-  .key {
-    width: var(--u);
+  .numpad .tall { grid-row: span 2; height: auto; }
+  .numpad .wide { grid-column: span 2; width: auto; }
+  .key, .spacer {
+    width: calc(var(--step) * var(--w, 1) - var(--gap));
     height: var(--u);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #fff;
-    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .key {
     display: flex;
+    position: relative;
     align-items: center;
     justify-content: center;
-    font-size: calc(var(--u) * 0.30);
-    line-height: 1;
-    user-select: none;
-    position: relative;
-    box-shadow: 0 1px 0 rgba(0,0,0,0.03);
-    transition: background .04s ease, color .04s ease, transform .04s ease, border-color .04s ease;
+    flex-direction: column;
+    background: var(--cap);
+    color: var(--legend);
+    font: 600 calc(var(--u) * .33)/1.1 "Segoe UI", system-ui, sans-serif;
+    border-radius: calc(.16 * var(--u));
+    border: 1px solid var(--edge);
+    padding-bottom: 2px;
+    box-shadow: inset 0 -2px 0 #8492aa26, 0 2px 0 var(--edge), 0 3px 3px #23354d21;
   }
-  .key .sub { font-size: 0.7em; opacity: .55; margin-left: 2px; }
-
-  /* 触发过（已松开）的键：灰底。注意必须放在 .active 之前，
-     否则同特异性下后定义的灰底会盖住“正在按下”的黑底 */
-  .key.hit {
-    background: #eeeeee;
-    border-color: #e0e0e0;
-  }
-
-  .key.active {
-    background: var(--ink);
-    color: #fff;
-    border-color: var(--ink);
-    transform: translateY(1px);
-    box-shadow: none;
-  }
-
-  /* 锁定状态键：亮起小圆点 */
-  .key.locked::after {
-    content: "";
+  .key.mod { background: var(--mod); font-size: max(9px, var(--u) * .28); }
+  .nav .key.mod, .numpad .key.mod { font-size: max(8px, var(--u) * .265); }
+  .key svg { width: 45%; height: 45%; }
+  .key small { font-size: .75em; opacity: .76; }
+  .key.home::after {
     position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 5px;
-    height: 5px;
+    content: "";
+    width: 24%;
+    height: 2px;
+    background: currentColor;
+    opacity: .26;
+    bottom: 12%;
+    border-radius: 2px;
+  }
+  .key[data-code="Space"]::after { width: 13%; }
+  .key.hit, .swatch.hit { background: var(--hit); color: var(--hit-text); border-color: var(--hit-edge); }
+  .key.active, .swatch.active {
+    background: var(--active);
+    color: #fff;
+    border-color: var(--active);
+    box-shadow: inset 0 2px 4px #14346938;
+  }
+  .key.active { transform: translateY(2px); }
+  .key.locked::before {
+    position: absolute;
+    content: "";
+    top: 9%;
+    right: 8%;
+    width: calc(var(--u) * .11);
+    height: calc(var(--u) * .11);
+    background: var(--green);
     border-radius: 50%;
-    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--surface);
   }
 
-  .spacer { height: var(--u); }
-
-  /* 跨行/跨列键：必须覆盖 .key 默认的 width/height，否则被内联样式挡住无法拉伸 */
-  .numpad .tall { grid-row: span 2; height: auto; }
-  .numpad .wide { grid-column: span 2; width: auto !important; }
-
-  footer {
-    margin-top: 30px;
-    font-size: 12px;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.7;
+  footer { margin: 8px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .legend { gap: 20px; white-space: nowrap; }
+  .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+    margin-right: 7px;
+    background: var(--cap);
+    border: 1px solid var(--edge);
+    border-radius: 4px;
   }
-  .hint { color: var(--ink); }
+  .tip { gap: 7px; }
+  @media (max-width: 767px) {
+    body:not(.paused) #hint::before { content: "可左右滑动键盘。"; }
+  }
+  @media (max-width: 1050px) {
+    body { padding-inline: 20px; }
+    .stats { grid-template-columns: 2fr 1fr .9fr 1fr 1.2fr; }
+    .stat { padding-inline: 14px; }
+    .rate { gap: 10px; }
+    #last { font-size: 21px; }
+  }
+  @media (max-width: 880px) {
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 18px 0; row-gap: 18px; }
+    .rate { grid-column: 1 / -1; gap: 28px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .stat:nth-child(2) { border-left: 0; }
+    .value { font-size: 27px; line-height: 38px; }
+    #apmChart { height: 80px; }
+    footer { flex-wrap: wrap; gap: 10px; }
+    .locks { gap: 15px; }
+  }
+  @media (max-width: 640px) {
+    body { padding: 22px 15px; }
+    h1 { font-size: 20px; }
+    .brand { width: 34px; height: 34px; padding: 6px; }
+    .title { gap: 8px; }
+    .actions, header { gap: 6px; }
+    .actions button { width: 38px; padding: 0; }
+    .actions span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 18px 0; }
+    .stat:nth-child(4) { border: 0; }
+    .rate { gap: 16px; }
+    .board-head { flex-direction: column; align-items: stretch; gap: 12px; }
+    .layouts button { flex: 1; height: 34px; }
+    .locks { justify-content: space-between; font-size: 12px; gap: 6px; }
+    .lock { gap: 5px; }
+    .kb-scroll { margin-inline: -15px; padding-inline: 15px; }
+    footer { font-size: 12px; }
+    .tip { align-items: flex-start; }
+    .tip svg { margin-top: 2px; }
+  }
+  @media (max-width: 359px) {
+    .title { gap: 6px; }
+    .brand { width: 30px; height: 30px; }
+    h1 { font-size: 18px; }
+    .status { font-size: 12px; margin: 0; gap: 5px; }
+  }
+  @media (max-height: 720px) and (min-width: 881px) {
+    body { padding-block: 18px; }
+    .stats { margin: 16px 0 18px; padding-block: 14px; }
+    .board-head { margin-bottom: 10px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header>
+  <div class="title">
+    <svg class="brand" width="42" height="42" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="1.5" y="5" width="23" height="16" rx="3"/>
+      <path stroke-dasharray="2 2" d="M4 9h18M4 13h18"/>
+      <path stroke-linecap="round" d="M8 17h10"/>
+    </svg>
     <h1>键盘测试器</h1>
-    <p>全尺寸配列 · 实时 APM · 自动识别锁定状态</p>
-  </header>
+    <span class="status" id="status" role="status">测试中</span>
+  </div>
+  <div class="actions">
+    <button id="pauseBtn" type="button">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path id="pauseIcon" d="M5 3h3v14H5zM12 3h3v14h-3z"/>
+      </svg>
+      <span id="pauseLabel">暂停测试</span>
+    </button>
+    <button id="resetBtn" type="button">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v5h5M3.4 8a7 7 0 1 1 .9 6"/>
+      </svg>
+      <span>重置统计</span>
+    </button>
+  </div>
+</header>
 
-  <div class="topbar">
-    <div class="chart-panel">
-      <div class="chart-head"><span>APM 曲线</span><b id="chartNow">0</b></div>
-      <canvas id="apmChart"></canvas>
+<main>
+  <noscript>请启用 JavaScript，再重新打开此页以检测按键。</noscript>
+  <section class="stats" aria-label="实时统计">
+    <div class="stat rate">
+      <div>
+        <div class="label" title="最近 1 秒内的触发次数 × 60">瞬时 APM</div>
+        <div class="value" id="apm">0</div>
+        <div class="detail">峰值 <b id="peak">0</b></div>
+      </div>
+      <canvas id="apmChart" role="img" aria-label="最近 60 秒的 APM 曲线"></canvas>
     </div>
-    <div class="stats">
-      <div class="stat accent">
-        <div class="num" id="apm">0</div>
-        <div class="lbl">瞬时 APM</div>
-      </div>
-      <div class="stat">
-        <div class="num" id="peak">0</div>
-        <div class="lbl">峰值 APM</div>
-      </div>
-      <div class="stat">
-        <div class="num" id="total">0</div>
-        <div class="lbl">总触发次数</div>
-      </div>
-      <div class="stat">
-        <div class="num" id="coverage">0 / 0</div>
-        <div class="lbl">已测键位</div>
-      </div>
-      <div class="stat">
-        <div class="num" id="last">—</div>
-        <div class="lbl">最近按键</div>
-      </div>
+    <div class="stat">
+      <div class="label">总触发次数</div>
+      <div class="value" id="total">0</div>
+      <label class="detail toggle"><input type="checkbox" id="countRepeat" checked>计入长按连发</label>
+    </div>
+    <div class="stat">
+      <div class="label">同时按下</div>
+      <div class="value"><span id="held">0</span> <span class="unit">键</span></div>
+      <div class="detail">最多 <b id="maxHeld">0</b> 键</div>
+    </div>
+    <div class="stat">
+      <div class="label">已测键位</div>
+      <div class="value" id="coverage"><span id="tested">0</span> <span class="unit">/ <span id="keyCount">108</span></span></div>
+      <div class="track" aria-hidden="true"><div id="progress"></div></div>
+    </div>
+    <div class="stat">
+      <div class="label">最近按键</div>
+      <div class="value" id="last">—</div>
+      <div class="detail" id="diagnostics">等待按键</div>
+    </div>
+  </section>
+
+  <div class="board-head">
+    <div class="layouts" role="group" aria-label="键盘配列">
+      <button type="button" data-layout="108" aria-pressed="true">108 键</button>
+      <button type="button" data-layout="104" aria-pressed="false">104 键</button>
+      <button type="button" data-layout="87" aria-pressed="false">87 键</button>
+    </div>
+    <div class="locks" aria-label="锁定状态">
+      <div class="lock" id="lock-caps"><span class="led"></span>Caps Lock</div>
+      <div class="lock" id="lock-num"><span class="led"></span>Num Lock</div>
+      <div class="lock" id="lock-scroll"><span class="led"></span>Scroll Lock</div>
     </div>
   </div>
-
-  <div class="locks">
-    <div class="lock" id="lock-caps"><span class="led"></span>CAPS LOCK</div>
-    <div class="lock" id="lock-num"><span class="led"></span>NUM LOCK</div>
-    <div class="lock" id="lock-scroll"><span class="led"></span>SCROLL LOCK</div>
-  </div>
-
-  <div class="toolbar">
-    <button class="reset" id="resetBtn">重置统计</button>
-  </div>
-
-  <div class="kb-scroll">
+  <div class="kb-scroll" role="region" aria-label="键盘配列预览">
     <div class="keyboard" id="keyboard"></div>
   </div>
+</main>
 
-  <footer>
-    <div class="hint">按下任意键开始测试 · 物理键位识别，不受输入法影响</div>
-    <div>黑底 = 正在按下的键 · 灰底 = 已触发的键 · 白底 = 未触发的键 · 亮起圆点 = 已锁定的功能键</div>
-  </footer>
-</div>
+<footer>
+  <div class="legend">
+    <span><i class="swatch"></i>未测试</span>
+    <span><i class="swatch hit"></i>已测试</span>
+    <span><i class="swatch active"></i>按下中</span>
+  </div>
+  <div class="tip">
+    <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5.5v2"/>
+    </svg>
+    <span id="hint">请使用实体键盘测试。系统可能会拦截部分按键。</span>
+  </div>
+</footer>
 
 <script>
 (function () {
   "use strict";
 
-  // 键位数据：label 显示文字，code 对应 event.code（物理键），w/h 宽度单位
-  const K = (label, code, w, extra) => Object.assign({ label, code, w }, extra || {});
+  // 键位数据：label 显示文字，code 对应 event.code（物理键），w 宽度单位
+  const K = (label, code, w, extra) => ({ label, code, w, ...extra });
 
   // 功能键区
   const fnLeft = [
     K("Esc", "Escape"),
-    { gap: 0.6 },
+    { gap: 1 },
     K("F1", "F1"), K("F2", "F2"), K("F3", "F3"), K("F4", "F4"),
-    { gap: 0.6 },
+    { gap: .5 },
     K("F5", "F5"), K("F6", "F6"), K("F7", "F7"), K("F8", "F8"),
-    { gap: 0.6 },
+    { gap: .5 },
     K("F9", "F9"), K("F10", "F10"), K("F11", "F11"), K("F12", "F12"),
   ];
-  // PrtSc / ScrLk / Pause 置于导航区最顶行，正对下方 Ins/Home/PgUp
-  const fnRight = [];
+  const media = [
+    K("静音", "AudioVolumeMute"), K("音量减", "AudioVolumeDown"),
+    K("音量加", "AudioVolumeUp"), K("播放/暂停", "MediaPlayPause"),
+  ];
 
   // 主键区
   const mainRows = [
@@ -337,7 +454,7 @@
       K("`", "Backquote"), K("1", "Digit1"), K("2", "Digit2"), K("3", "Digit3"),
       K("4", "Digit4"), K("5", "Digit5"), K("6", "Digit6"), K("7", "Digit7"),
       K("8", "Digit8"), K("9", "Digit9"), K("0", "Digit0"), K("-", "Minus"),
-      K("=", "Equal"), K("⌫", "Backspace", 2),
+      K("=", "Equal"), K("退格", "Backspace", 2),
     ],
     [
       K("Tab", "Tab", 1.5), K("Q", "KeyQ"), K("W", "KeyW"), K("E", "KeyE"),
@@ -359,7 +476,7 @@
     ],
     [
       K("Ctrl", "ControlLeft", 1.25), K("Win", "MetaLeft", 1.25),
-      K("Alt", "AltLeft", 1.25), K("", "Space", 6.25),
+      K("Alt", "AltLeft", 1.25), K("空格", "Space", 6.25),
       K("Alt", "AltRight", 1.25), K("Win", "MetaRight", 1.25),
       K("Menu", "ContextMenu", 1.25), K("Ctrl", "ControlRight", 1.25),
     ],
@@ -385,306 +502,382 @@
     K("0", "Numpad0", 1, { cls: "wide" }), K(".", "NumpadDecimal"),
   ];
 
-  const keyboard = document.getElementById("keyboard");
-  const codeMap = new Map();   // event.code -> element
-  const totalMappable = { n: 0 };
+  const byId = id => document.getElementById(id);
+  const keyboard = byId("keyboard");
+  const codeMap = new Map();
+  const iconPaths = {
+    AudioVolumeMute: "M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5",
+    AudioVolumeDown: "M3 9h4l5-4v14l-5-4H3z M16 12h6",
+    AudioVolumeUp: "M3 9h4l5-4v14l-5-4H3z M16 12h6m-3-3v6",
+    MediaPlayPause: "M4 5v14l10-7z M17 6v12 M21 6v12",
+    Backspace: "M9 5h13v14H9l-7-7z M12 9l6 6m0-6-6 6",
+    ContextMenu: "M5 4h14v16H5z M8 8h8m-8 4h8m-8 4h6",
+    Enter: "M20 5v10H4m5-5-5 5 5 5",
+    ArrowLeft: "M20 12H4m7-7-7 7 7 7",
+    ArrowRight: "M4 12h16m-7-7 7 7-7 7",
+    ArrowUp: "M12 20V4m-7 7 7-7 7 7",
+    ArrowDown: "M12 4v16m-7-7 7 7 7-7",
+  };
+  const shifted = {
+    Backquote: "~", Minus: "_", Equal: "+", BracketLeft: "{", BracketRight: "}",
+    Backslash: "|", Semicolon: ":", Quote: '"', Comma: "<", Period: ">", Slash: "?",
+  };
 
-  function makeKey(spec) {
+  function makeKey({ code, label, w, cls, gap }) {
     const el = document.createElement("div");
-    el.className = "key";
-    if (spec.w) el.style.width = `calc(var(--u) * ${spec.w})`;
-    if (spec.code) {
-      el.dataset.code = spec.code;
-      codeMap.set(spec.code, el);
-      totalMappable.n++;
+    if (gap || w) el.style.setProperty("--w", gap || w);
+    if (!code) {
+      el.className = "spacer";
+      return el;
     }
-    if (spec.cls) el.classList.add(spec.cls);
-    if (spec.label) el.textContent = spec.label;
+    codeMap.set(code, el);
+    el.className = "key";
+    el.dataset.code = code;
+    el.dataset.label = label;
+    el.title = label + " · " + code;
+    el.setAttribute("aria-label", el.title);
+    if (cls) el.classList.add(cls);
+    if (["KeyF", "KeyJ", "Numpad5", "Space"].includes(code)) el.classList.add("home");
+    const upper = code.startsWith("Digit") ? ")!@#$%^&*("[label] : shifted[code];
+    if (!upper && !/^(Key[A-Z]|Numpad[0-9]|NumpadDecimal|Space)$/.test(code)) {
+      el.classList.add("mod");
+    }
+    if (iconPaths[code]) {
+      // 路径来自上方固定图标表，按键事件中的文本只通过 textContent 显示。
+      el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' +
+        '<path d="' + iconPaths[code] + '"/></svg>';
+    } else if (code !== "Space") {
+      if (upper) {
+        const sub = document.createElement("small");
+        sub.textContent = upper;
+        el.append(sub);
+      }
+      el.append(label);
+    }
     return el;
   }
 
-  function makeSpacer(w) {
-    const s = document.createElement("div");
-    s.className = "spacer";
-    // 不传宽度时默认占 1 格，避免 flex 行内塌缩为 0，导致占位失效
-    s.style.width = `calc(var(--u) * ${w != null ? w : 1})`;
-    return s;
+  function group(className, items) {
+    const el = document.createElement("div");
+    el.className = className;
+    el.append(...items);
+    return el;
   }
+  const row = specs => group("row", specs.map(makeKey));
+  const mediaRow = row(media);
+  const numpadCol = group("numpad-col", [mediaRow, group("numpad", numpad.map(makeKey))]);
+  keyboard.append(group("body", [
+    group("main", [fnLeft, ...mainRows].map(row)),
+    group("nav", navRows.map(row)),
+    numpadCol,
+  ]));
 
-  function buildRow(items) {
-    const row = document.createElement("div");
-    row.className = "row";
-    items.forEach((it) => {
-      if (it.gap != null) row.appendChild(makeSpacer(it.gap));
-      else if (it.spacer) row.appendChild(makeSpacer());
-      else row.appendChild(makeKey(it));
-    });
-    return row;
-  }
-
-  // 统一顶行结构（标准全尺寸）：
-  //   主键列最顶行 = Esc / F1–F12
-  //   导航列最顶行 = PrtSc / ScrLk / Pause  → 与 F1–F12 同一水平带（等高），且正对下方 Ins/Home/PgUp
-  //   小键盘整体下移一行，顶端 NumLk / * / - 与数字行对齐；三块底部等高
-  const body = document.createElement("div");
-  body.className = "body";
-
-  const main = document.createElement("div");
-  main.className = "main";
-  main.appendChild(buildRow(fnLeft));          // 功能键行并入主键列顶行
-  mainRows.forEach((r) => main.appendChild(buildRow(r)));
-
-  const nav = document.createElement("div");
-  nav.className = "nav";
-  navRows.forEach((r) => nav.appendChild(buildRow(r)));
-
-  const npCol = document.createElement("div");
-  npCol.className = "numpad-col";
-  npCol.appendChild(makeSpacer());             // 下移一行，与数字行对齐
-  const np = document.createElement("div");
-  np.className = "numpad";
-  numpad.forEach((it) => {
-    if (it.spacer) np.appendChild(makeSpacer());
-    else np.appendChild(makeKey(it));
-  });
-  npCol.appendChild(np);
-
-  body.appendChild(main);
-  body.appendChild(nav);
-  body.appendChild(npCol);
-  keyboard.appendChild(body);
-
-  // ---------- 统计逻辑 ----------
-  const elApm = document.getElementById("apm");
-  const elPeak = document.getElementById("peak");
-  const elTotal = document.getElementById("total");
-  const elCoverage = document.getElementById("coverage");
-  const elLast = document.getElementById("last");
-
-  const hits = [];          // 触发时间戳（ms）
+  // 切换配列只改变显示范围，保留按键记录和本次测试的峰值。
+  const layoutButtons = document.querySelectorAll("[data-layout]");
+  const tested = new Set();
+  const held = new Set();
+  let visibleCodes;
+  let maxHeld = 0;
   let total = 0;
+  let paused = false;
+  const hint = byId("hint");
+  const initialHint = hint.textContent;
+
+  function updateCoverage() {
+    let count = 0;
+    for (const code of tested) if (visibleCodes.has(code)) count++;
+    byId("tested").textContent = count;
+    byId("keyCount").textContent = visibleCodes.size;
+    byId("progress").style.width = (100 * count / visibleCodes.size) + "%";
+  }
+
+  function selectLayout(layout) {
+    for (const btn of layoutButtons) {
+      btn.setAttribute("aria-pressed", btn.dataset.layout === layout);
+    }
+    numpadCol.hidden = layout === "87";
+    keyboard.classList.toggle("compact", numpadCol.hidden);
+    // 104 键保留小键盘上方的空行，确保 Num Lock 与数字行对齐。
+    mediaRow.classList.toggle("empty", layout !== "108");
+    visibleCodes = new Set([...codeMap.keys()].filter(code =>
+      !codeMap.get(code).closest("[hidden], .empty")));
+    updateCoverage();
+  }
+
+  function updateHeld() {
+    maxHeld = Math.max(maxHeld, held.size);
+    byId("held").textContent = held.size;
+    byId("maxHeld").textContent = maxHeld;
+  }
+
+  function releaseAll() {
+    for (const code of held) codeMap.get(code).classList.remove("active");
+    held.clear();
+    updateHeld();
+  }
+
+  // 瞬时 APM 只需要最近一秒的时间戳。曲线只保存采样结果。
+  const WINDOW_MS = 1000;
+  const SAMPLE_MS = 500;
+  const MAX_POINTS = 60000 / SAMPLE_MS;
+  const hits = [];
+  const samples = [];
   let peak = 0;
-  const pressedSet = new Set();
+  let nextSample = 0;
+  let timer = 0;
 
-  const APM_WINDOW = 1000;      // 瞬时窗口：最近 1 秒
-  const SAMPLE_MS = 500;        // 曲线采样间隔
-  const MAX_POINTS = 120;       // 曲线点数（120 × 0.5s = 60s 窗口）
-  const apmBuf = [];            // 瞬时 APM 时间序列
-
-  function pruneHits(now) {
-    while (hits.length && now - hits[0] > 60000) hits.shift();
+  function instant(now) {
+    while (hits.length && now - hits[0] >= WINDOW_MS) hits.shift();
+    return hits.length * 60;
   }
-  // 瞬时 APM = 最近 1 秒内的触发次数 ×60（换算为每分钟速率）
-  function computeInstant(now) {
-    let c = 0;
-    for (let i = hits.length - 1; i >= 0; i--) {
-      if (now - hits[i] <= APM_WINDOW) c++;
-      else break;
+
+  function refreshRate(now, trigger = false) {
+    // 先补齐已过的采样时刻，再计入新按键，避免后台节流把历史曲线拉长。
+    if (nextSample && now >= nextSample) {
+      if (now - nextSample >= 60000 + WINDOW_MS) {
+        samples.length = 0;
+        nextSample = 0;
+      } else {
+        while (nextSample <= now) {
+          samples.push(instant(nextSample));
+          if (samples.length > MAX_POINTS) samples.shift();
+          nextSample += SAMPLE_MS;
+        }
+      }
+      drawChart();
     }
-    return c * (60000 / APM_WINDOW);
+
+    if (trigger) hits.push(now);
+    const apm = instant(now);
+    if (apm > peak) {
+      peak = apm;
+      byId("peak").textContent = peak;
+    }
+    if (byId("apm").textContent !== String(apm)) byId("apm").textContent = apm;
+
+    // 没有触发记录和非零采样时完全停止定时器。
+    if (!apm && !samples.some(Boolean)) {
+      nextSample = 0;
+      return;
+    }
+    if (!nextSample) nextSample = now + SAMPLE_MS;
+    if (timer || document.hidden) return;
+    const deadline = hits.length ? Math.min(hits[0] + WINDOW_MS, nextSample) : nextSample;
+    timer = setTimeout(() => {
+      timer = 0;
+      refreshRate(performance.now());
+    }, Math.ceil(deadline - now));
   }
 
-  function updateStats() {
-    const now = performance.now();
-    pruneHits(now);
-    const apm = computeInstant(now);
-    if (apm > peak) peak = apm;
-    elApm.textContent = Math.round(apm);
-    elPeak.textContent = Math.round(peak);
-    elTotal.textContent = total;
-    elCoverage.textContent = pressedSet.size + " / " + totalMappable.n;
-  }
-
-  // ---------- APM 曲线图 ----------
-  const canvas = document.getElementById("apmChart");
+  const canvas = byId("apmChart");
   const ctx = canvas.getContext("2d");
-  const elChartNow = document.getElementById("chartNow");
-
-  function sizeCanvas() {
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    canvas.width = Math.max(1, Math.round(w * dpr));
-    canvas.height = Math.max(1, Math.round(h * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
   function drawChart() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    ctx.clearRect(0, 0, w, h);
-    const padL = 30, padR = 8, padT = 8, padB = 14;
-    const plotW = w - padL - padR, plotH = h - padT - padB;
-    if (plotW <= 0 || plotH <= 0) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!ctx || !width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const pxWidth = Math.round(width * dpr);
+    const pxHeight = Math.round(height * dpr);
+    if (canvas.width !== pxWidth || canvas.height !== pxHeight) {
+      canvas.width = pxWidth;
+      canvas.height = pxHeight;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const style = getComputedStyle(canvas);
+    const accent = style.getPropertyValue("--accent").trim();
+    const left = width >= 160 ? 29 : 0;
+    const right = width - 5;
+    const bottom = height - 22;
+    const max = Math.max(120, ...samples);
+    const x = i => right - (right - left) * (samples.length - i - 1) / MAX_POINTS;
+    const y = v => bottom - (bottom - 7) * v / max;
 
-    let maxV = 60;
-    for (const v of apmBuf) if (v > maxV) maxV = v;
-    const yMax = Math.ceil(maxV / 60) * 60;   // 向上取整到 60 的整数倍
-
-    // 网格 + 刻度
     ctx.lineWidth = 1;
-    ctx.font = "10px -apple-system, system-ui, sans-serif";
-    ctx.textBaseline = "middle";
-    const GL = 3;
-    for (let i = 0; i <= GL; i++) {
-      const val = yMax * i / GL;
-      const y = padT + plotH - (val / yMax) * plotH;
-      ctx.strokeStyle = "#eee";
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-      ctx.fillStyle = "#b0b0b0";
-      ctx.fillText(String(Math.round(val)), 2, y);
-    }
-
-    const n = apmBuf.length;
-    if (n >= 2) {
-      // 最新点固定在右端，曲线向左滚动
-      const xAt = (i) => padL + plotW - ((n - 1 - i) / (MAX_POINTS - 1)) * plotW;
-      const yAt = (v) => padT + plotH - (v / yMax) * plotH;
-      // 填充
+    ctx.strokeStyle = style.getPropertyValue("--line").trim();
+    ctx.fillStyle = style.getPropertyValue("--muted").trim();
+    ctx.font = '11px "Segoe UI", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "left";
+    ctx.setLineDash([3, 3]);
+    for (const value of [max, max / 2, 0]) {
+      if (left) ctx.fillText(value, 0, y(value) + 3, left - 4);
       ctx.beginPath();
-      ctx.moveTo(xAt(0), yAt(apmBuf[0]));
-      for (let i = 1; i < n; i++) ctx.lineTo(xAt(i), yAt(apmBuf[i]));
-      ctx.lineTo(xAt(n - 1), padT + plotH);
-      ctx.lineTo(xAt(0), padT + plotH);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(17,17,17,0.05)";
-      ctx.fill();
-      // 折线
-      ctx.beginPath();
-      ctx.moveTo(xAt(0), yAt(apmBuf[0]));
-      for (let i = 1; i < n; i++) ctx.lineTo(xAt(i), yAt(apmBuf[i]));
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = 1.5;
+      ctx.moveTo(left, y(value));
+      ctx.lineTo(right, y(value));
       ctx.stroke();
-      // 当前点
-      const lx = xAt(n - 1), ly = yAt(apmBuf[n - 1]);
-      ctx.beginPath(); ctx.arc(lx, ly, 3, 0, Math.PI * 2);
-      ctx.fillStyle = "#111"; ctx.fill();
     }
+    ctx.setLineDash([]);
+    ctx.fillText("60 秒前", left, height - 2);
+    ctx.textAlign = "right";
+    ctx.fillText("现在", width, height - 2);
+
+    ctx.beginPath();
+    ctx.moveTo(left, bottom);
+    ctx.lineTo(x(-1), bottom);
+    samples.forEach((value, i) => ctx.lineTo(x(i), y(value)));
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.lineTo(right, bottom);
+    ctx.closePath();
+    const fill = ctx.createLinearGradient(0, 0, 0, bottom);
+    fill.addColorStop(0, accent + "44");
+    fill.addColorStop(1, accent + "06");
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(right, y(samples[samples.length - 1] || 0), 3.5, 0, 2 * Math.PI);
+    ctx.fillStyle = accent;
+    ctx.fill();
   }
 
-  function sampleApm() {
-    const now = performance.now();
-    pruneHits(now);
-    const apm = computeInstant(now);
-    apmBuf.push(apm);
-    if (apmBuf.length > MAX_POINTS) apmBuf.shift();
-    elChartNow.textContent = Math.round(apm);
-    drawChart();
-  }
-
-  // ---------- 锁定指示灯 ----------
-  const lockEls = {
-    CapsLock: document.getElementById("lock-caps"),
-    NumLock: document.getElementById("lock-num"),
-    ScrollLock: document.getElementById("lock-scroll"),
-  };
-  const lockKeyEls = {
-    CapsLock: codeMap.get("CapsLock"),
-    NumLock: codeMap.get("NumLock"),
-    ScrollLock: codeMap.get("ScrollLock"),
+  const locks = {
+    CapsLock: byId("lock-caps"),
+    NumLock: byId("lock-num"),
+    ScrollLock: byId("lock-scroll"),
   };
   function syncLocks(e) {
-    ["CapsLock", "NumLock", "ScrollLock"].forEach((name) => {
-      const on = e ? e.getModifierState(name) : false;
-      lockEls[name].classList.toggle("on", on);
-      const k = lockKeyEls[name];
-      if (k) k.classList.toggle("locked", on);
-    });
+    if (!e.getModifierState) return;
+    for (const name in locks) {
+      const on = e.getModifierState(name);
+      const el = locks[name];
+      if (el.classList.contains("on") === on && el.hasAttribute("title")) continue;
+      el.classList.toggle("on", on);
+      el.title = el.textContent + (on ? " 已开启" : " 已关闭");
+      el.setAttribute("aria-label", el.title);
+      codeMap.get(name).classList.toggle("locked", on);
+    }
   }
 
-  // ---------- 键盘事件 ----------
-  const preventSet = new Set([
-    "Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
-    "Tab", "Backspace", "MetaLeft", "MetaRight",
-    "F1", "F2", "F3", "F4", "F5", "F6",
-    "F7", "F8", "F9", "F10", "F11", "F12",
-  ]);
-
-  // 修饰键左右判别：优先信任 e.location（物理位置），其次 e.code。
-  // 某些环境（IME、远程桌面、改键软件）会把右修饰键的 code 误报为左侧，
-  // 但 location 仍可能正确上报为 RIGHT。
-  // 另有一类环境（输入法劫持右 Shift 后重新注入合成事件）上报 code 为空、
-  // location 为 0——此时左键事件是正常的，异常事件只会来自被劫持的右侧。
+  // 部分输入法会误报左右修饰键，优先使用明确的位置，无法区分时不猜测。
+  const modifiers = new Set(["Shift", "Control", "Alt", "Meta"]);
   function resolveCode(e) {
-    const LEFT = 1, RIGHT = 2;   // KeyboardEvent.DOM_KEY_LOCATION_*
-    const modMap = {
-      Shift:   ["ShiftLeft", "ShiftRight"],
-      Control: ["ControlLeft", "ControlRight"],
-      Alt:     ["AltLeft", "AltRight"],
-      Meta:    ["MetaLeft", "MetaRight"],
-    };
-    const pair = modMap[e.key];
-    if (pair) {
-      if (e.location === RIGHT) return pair[1];
-      if (e.location === LEFT) return pair[0];
-      // location 为 0：正常修饰键事件不会这样上报，属注入事件。
-      // code 为空 → 判定为被劫持重注入的右侧键；code 有效则用 code。
-      if (codeMap.has(e.code)) return e.code;
-      return pair[1];
+    const name = e.key === "AltGraph" ? "Alt" : e.key;
+    if (modifiers.has(name)) {
+      if (e.location === 1) return name + "Left";
+      if (e.location === 2) return name + "Right";
     }
+    if (e.location === 3 && e.code === "Enter") return "NumpadEnter";
     return e.code;
   }
 
-  window.addEventListener("keydown", (e) => {
-    if (preventSet.has(e.code)) e.preventDefault();
+  const preventKeys = new Set([
+    "Space", "Enter", "NumpadEnter", "Backspace", "ContextMenu",
+    "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown",
+    ...Array.from({ length: 12 }, (_, i) => "F" + (i + 1)),
+  ]);
+  const controlKeys = new Set(["Tab", "Space", "Enter", "NumpadEnter", "ShiftLeft", "ShiftRight"]);
+  const repeatOption = byId("countRepeat");
+  const last = byId("last");
+  const diagnostics = byId("diagnostics");
+  window.addEventListener("keydown", e => {
+    if (paused) return;
     syncLocks(e);
-
     const code = resolveCode(e);
+
+    // Tab 可进入控件。按钮和复选框保留原生键盘操作，其余按键返回测试。
+    if (e.target instanceof HTMLElement && e.target.matches("button, input")) {
+      if (controlKeys.has(code)) return;
+      e.target.blur();
+    }
+    // 关闭 Num Lock 后，小键盘仍上报原物理键码，但可能执行翻页或滚动操作。
+    if (preventKeys.has(code) || (e.location === 3 && preventKeys.has(e.key)) ||
+        ((e.ctrlKey || e.metaKey) && /^Key[A-Z]$/.test(code))) {
+      e.preventDefault();
+    }
     const el = codeMap.get(code);
-    if (el) {
-      el.classList.add("active");
-      // 触发即记下“已触发”标记：
-      // Win 键会弹系统菜单导致页面失焦、右 Shift 常被输入法吞掉 keyup，
-      // 若等 keyup 再标记，这类键就永远不会变灰。active 被清后 hit 保留，即显灰底。
-      el.classList.add("hit");
-      pressedSet.add(code);
-      // 同时显示原始 code 与位置，便于诊断系统实际上报了什么
-      elLast.textContent = (el.textContent || code) + " · " + (e.code || "空") + " · 位置" + e.location;
-    } else {
-      // 未识别的事件也显示原始 code 与位置，便于诊断按键是否到达页面
-      elLast.textContent = (e.code || (e.key + "?")) + " · 位置" + e.location;
+    // 重置、暂停或失焦前遗留的连发不能重新点亮键帽。
+    if (e.repeat && (!repeatOption.checked || (el && !held.has(code)))) return;
+    if (el && !held.has(code)) {
+      held.add(code);
+      el.classList.add("active", "hit");
+      updateHeld();
+      if (!tested.has(code)) {
+        tested.add(code);
+        updateCoverage();
+      }
+      if (visibleCodes.has(code) && narrow.matches) {
+        el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
     }
-    // 统计触发次数（含系统重复发送，符合“触发次数”语义）
-    hits.push(performance.now());
-    total++;
-    updateStats();
-  }, { passive: false });
+    if (!e.repeat) {
+      last.textContent = el ? el.dataset.label : (e.key || "未知");
+      diagnostics.textContent = (e.code || "空") + " · 位置 " + e.location;
+      diagnostics.title = diagnostics.textContent;
+      last.title = last.textContent + " · " + diagnostics.textContent;
+    }
+    byId("total").textContent = ++total;
+    refreshRate(performance.now(), true);
+  });
 
-  window.addEventListener("keyup", (e) => {
+  window.addEventListener("keyup", e => {
+    if (paused) return;
     syncLocks(e);
-    const el = codeMap.get(resolveCode(e));
-    if (el) {
-      el.classList.remove("active");
-      el.classList.add("hit");   // 松开后置为“已触发”灰底
+    const code = resolveCode(e);
+    // 只有 keydown 可以增加覆盖数，孤立的 keyup 不应留下痕迹。
+    if (held.delete(code)) {
+      codeMap.get(code).classList.remove("active");
+      updateHeld();
     }
   });
 
-  // 失焦时清空按下状态，避免“卡住”高亮
-  window.addEventListener("blur", () => {
-    codeMap.forEach((el) => el.classList.remove("active"));
+  window.addEventListener("blur", releaseAll);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      releaseAll();
+      clearTimeout(timer);
+      timer = 0;
+    } else {
+      refreshRate(performance.now());
+    }
   });
 
-  // 定时刷新瞬时 APM（空闲时回落）+ 曲线采样
-  sizeCanvas();
-  setInterval(updateStats, 250);
-  setInterval(sampleApm, SAMPLE_MS);
-  window.addEventListener("resize", () => { sizeCanvas(); drawChart(); });
+  const narrow = matchMedia("(max-width: 767px)");
+  for (const btn of layoutButtons) {
+    btn.addEventListener("click", () => selectLayout(btn.dataset.layout));
+  }
+  const pauseIcon = byId("pauseIcon");
+  const pausePath = pauseIcon.getAttribute("d");
+  byId("pauseBtn").addEventListener("click", () => {
+    paused = !paused;
+    releaseAll();
+    document.body.classList.toggle("paused", paused);
+    byId("status").textContent = paused ? "已暂停" : "测试中";
+    byId("pauseLabel").textContent = paused ? "继续测试" : "暂停测试";
+    pauseIcon.setAttribute("d", paused ? "M5 2l12 8-12 8z" : pausePath);
+    hint.textContent = paused ? "测试已暂停，可以正常使用快捷键。点击「继续测试」恢复记录。" : initialHint;
+  });
 
-  // ---------- 重置 ----------
-  document.getElementById("resetBtn").addEventListener("click", () => {
-    hits.length = 0;
-    apmBuf.length = 0;
-    total = 0;
-    peak = 0;
-    pressedSet.clear();
-    elChartNow.textContent = "0";
-    codeMap.forEach((el) => el.classList.remove("active", "hit"));   // 清空三态样式
-    updateStats();
+  byId("resetBtn").addEventListener("click", () => {
+    clearTimeout(timer);
+    timer = nextSample = 0;
+    hits.length = samples.length = 0;
+    total = peak = maxHeld = 0;
+    releaseAll();
+    for (const code of tested) codeMap.get(code).classList.remove("hit");
+    tested.clear();
+    updateCoverage();
+    for (const id of ["total", "apm", "peak"]) byId(id).textContent = "0";
+    last.textContent = "—";
+    diagnostics.textContent = "等待按键";
+    last.removeAttribute("title");
+    diagnostics.removeAttribute("title");
     drawChart();
   });
 
-  // 初始化
-  updateStats();
+  // 鼠标操作后，下一次 Enter 或空格应测试实体键，而非再次点击按钮。
+  document.addEventListener("click", e => {
+    const control = e.target.closest("button, input");
+    if (control && !control.matches(":focus-visible")) control.blur();
+  });
+
+  selectLayout("108");
+  drawChart();
+  if (window.ResizeObserver) new ResizeObserver(drawChart).observe(canvas);
+  window.addEventListener("resize", drawChart);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", drawChart);
 })();
 </script>
 </body>
