@@ -81,14 +81,65 @@ check("repeat filtering and pause affect future key events only", async (page, t
   assert.equal(await text("coverage"), "2 / 108");
 });
 
-check("modifier location overrides a conflicting code, unknown side stays unknown", async page => {
-  for (const init of [{ code: "", location: 0 }, { code: "ShiftLeft", location: 2 }]) {
-    for (const type of ["keydown", "keyup"]) {
-      await page.dispatchEvent("body", type, { key: "Shift", ...init });
-    }
-    if (!init.location) assert.equal(await page.locator(".key.hit").count(), 0);
-  }
+check("an IME Shift with no code or location lights right Shift and reports the inference", async (page, text) => {
+  const shift = { key: "Shift", code: "", location: 0 };
+  await page.dispatchEvent("body", "keydown", shift);
+  assert.equal(await page.locator(".key.active").getAttribute("data-code"), "ShiftRight");
+  assert.equal(await text("last"), "右 Shift");
+  assert.match(await text("diagnostics"), /推定.*空.*位置 0/);
+  assert.equal(await text("held"), "1");
+  await page.dispatchEvent("body", "keyup", shift);
+  assert.equal(await text("held"), "0");
   assert.equal(await page.locator(".key.hit").getAttribute("data-code"), "ShiftRight");
+  assert.equal(await text("coverage"), "1 / 108");
+  assert.equal(await text("total"), "1");
+});
+
+check("Shift location wins over conflicting code, explicit sides stay independent", async (page, text) => {
+  const left = { key: "Shift", code: "ShiftLeft", location: 0 };
+  const right = { key: "Shift", code: "ShiftLeft", location: 2 };
+  await page.dispatchEvent("body", "keydown", left);
+  assert.equal(await page.locator(".key.active").getAttribute("data-code"), "ShiftLeft");
+  await page.dispatchEvent("body", "keydown", right);
+  assert.equal(await text("held"), "2");
+  assert.doesNotMatch(await text("diagnostics"), /推定/);
+  await page.dispatchEvent("body", "keyup", right);
+  assert.equal(await page.locator(".key.active").getAttribute("data-code"), "ShiftLeft");
+  await page.dispatchEvent("body", "keyup", { key: "Shift", code: "", location: 0 });
+  assert.equal(await text("held"), "0");
+});
+
+check("releasing an inferred right Shift keeps left Shift held", async (page, text) => {
+  await page.keyboard.down("ShiftLeft");
+  const shift = { key: "Shift", code: "Unidentified", location: 0 };
+  await page.dispatchEvent("body", "keydown", shift);
+  assert.equal(await text("held"), "2");
+  await page.dispatchEvent("body", "keyup", shift);
+  assert.equal(await page.locator(".key.active").getAttribute("data-code"), "ShiftLeft");
+  await page.keyboard.up("ShiftLeft");
+  assert.equal(await text("held"), "0");
+  assert.equal(await text("coverage"), "2 / 108");
+});
+
+check("Shift is tested on focused controls without breaking Shift+Tab", async (page, text) => {
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").getAttribute("id"), "resetBtn");
+  await page.keyboard.down("ShiftRight");
+  assert.equal(await page.locator(".key.active").getAttribute("data-code"), "ShiftRight");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").getAttribute("id"), "pauseBtn");
+  await page.keyboard.up("ShiftRight");
+  assert.equal(await text("held"), "0");
+});
+
+check("ambiguous non-Shift events do not light a key", async page => {
+  for (const key of ["Control", "Alt", "Meta", "Unidentified"]) {
+    for (const type of ["keydown", "keyup"]) {
+      await page.dispatchEvent("body", type, { key, code: "", location: 0 });
+    }
+  }
+  assert.equal(await page.locator(".key.hit").count(), 0);
 });
 
 check("APM expires after one second, the peak survives until reset", async (page, text) => {

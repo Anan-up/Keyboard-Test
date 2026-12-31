@@ -4,9 +4,14 @@
 
 用它检查单键能否触发、多个键能否同时按下，以及按键频率如何变化。用浏览器打开即可离线使用，无需安装。测试记录只保留在当前页面的内存中，不会上传。
 
-**[下载单文件 HTML](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2/keyboard-tester.html)** · [下载离线 ZIP](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2/Keyboard-Test-v0.2.zip) · [查看 v0.2 发布说明](https://github.com/Anan-up/Keyboard-Test/releases/tag/v0.2)
+**[下载单文件 HTML](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2.1/keyboard-tester.html)** · [下载离线 ZIP](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2.1/Keyboard-Test-v0.2.1.zip) · [查看 v0.2.1 发布说明](https://github.com/Anan-up/Keyboard-Test/releases/tag/v0.2.1)
 
 下载后双击 `keyboard-tester.html` 即可开始测试。若下载的是 ZIP，请先解压。
+
+## v0.2.1 更新
+
+- 浏览器上报 Shift 却未指明左右时（例如 `code` 为空、`location` 为 0），页面会高亮右 Shift 并标注「推定」。此时无法确认实际按下的是哪一侧。
+- 修复用 Tab 将焦点移到控件后 Shift 无响应的问题。Shift+Tab 仍可将焦点移回上一项。
 
 ## v0.2 更新
 
@@ -29,7 +34,7 @@
 | 同时按下 | 当前按住的键数，以及本次测试中同时按住的最多键数。 |
 | 总触发次数 | 测试时收到的所有 `keydown`，包括配列中没有对应键位的事件。默认计入长按时系统产生的连发。关闭后，后续连发不计入总次数和 APM。 |
 | APM | 最近 1 秒的触发次数 × 60，表示按当前速度估算的每分钟操作次数。每次触发时更新峰值，曲线每 0.5 秒采样一次，展示最近 60 秒。 |
-| 最近按键 | 显示浏览器上报的原始 `code` 和 `location`。区分左右修饰键时先看位置，再看键码。若都无法确定，则不猜测左右。 |
+| 最近按键 | 显示浏览器上报的原始 `code` 和 `location`。区分左右修饰键时，优先看 `location`，再看明确区分左右的 `code`。两者都无法判断时，仅将 Shift 推定为右侧，其他修饰键不指定左右。 |
 
 Caps Lock、Num Lock 和 Scroll Lock 指示灯取决于浏览器上报的状态。系统或浏览器可能会拦截媒体键、截屏键和部分快捷键。仅凭页面没有收到事件，无法判断按键是否损坏。
 

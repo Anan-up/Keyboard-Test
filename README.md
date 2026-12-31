@@ -18,9 +18,14 @@
 
 Check individual keys, test combinations and track your keypress rate. The tester runs offline in a browser without installation. It keeps results in memory and sends no keystrokes over the network.
 
-**[Download the HTML file](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2/keyboard-tester.html)** · [Offline ZIP](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2/Keyboard-Test-v0.2.zip) · [v0.2 release notes](https://github.com/Anan-up/Keyboard-Test/releases/tag/v0.2)
+**[Download the HTML file](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2.1/keyboard-tester.html)** · [Offline ZIP](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2.1/Keyboard-Test-v0.2.1.zip) · [v0.2.1 release notes](https://github.com/Anan-up/Keyboard-Test/releases/tag/v0.2.1)
 
 Open `keyboard-tester.html` in your browser. If you chose the ZIP, extract it first. The interface is in Simplified Chinese.
+
+## What's new in v0.2.1
+
+- When the browser reports Shift without a side (for example, an empty `code` and `location` 0), the tester highlights right Shift and marks it as inferred (推定). This cannot confirm which physical Shift key you pressed.
+- Shift now registers after you use Tab to focus a control. Shift+Tab still moves focus back.
 
 ## What's new in v0.2
 
@@ -43,7 +48,7 @@ Open `keyboard-tester.html` in your browser. If you chose the ZIP, extract it fi
 | Held keys | How many keys are down together now and the highest count so far. |
 | Total triggers | Every `keydown` received during testing, including unmapped keys. Automatic repeats count by default. Turning them off excludes future repeats from the total and APM. |
 | APM | Actions per minute, estimated from the last second’s trigger count × 60. The peak updates on each trigger. The chart samples every 0.5 seconds over the last 60 seconds. |
-| Last key | The browser’s raw `code` and `location`. Left and right modifiers use location first, then code. If neither identifies a side, it stays unknown. |
+| Last key | The browser’s raw `code` and `location`. The tester checks `location` first, then a side-specific `code`. If neither identifies a side, only Shift is inferred as right. Other modifiers stay unassigned. |
 
 Lock indicators depend on what the browser reports for Caps Lock, Num Lock and Scroll Lock. The system or browser may intercept media keys, Print Screen or shortcuts. A missing event alone does not prove a hardware fault.
 

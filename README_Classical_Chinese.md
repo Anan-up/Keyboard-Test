@@ -4,9 +4,14 @@
 
 欲察一鍵之應、數鍵之並按及觸鍵之疾徐，可用此器。以瀏覽器啟之即可，毋須安裝，離線亦可用。所測之數僅暫存於本頁記憶體，不外傳。
 
-**[下載單檔 HTML](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2/keyboard-tester.html)** · [下載離線 ZIP](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2/Keyboard-Test-v0.2.zip) · [閱 v0.2 發行說明](https://github.com/Anan-up/Keyboard-Test/releases/tag/v0.2)
+**[下載單檔 HTML](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2.1/keyboard-tester.html)** · [下載離線 ZIP](https://github.com/Anan-up/Keyboard-Test/releases/download/v0.2.1/Keyboard-Test-v0.2.1.zip) · [閱 v0.2.1 發行說明](https://github.com/Anan-up/Keyboard-Test/releases/tag/v0.2.1)
 
 下載後開啟 `keyboard-tester.html` 即可測鍵。若取 ZIP，請先解壓縮。
+
+## v0.2.1 修訂
+
+- 瀏覽器報 Shift 而未明左右者（如 `code` 為空、`location` 為 0），則亮右 Shift，並註「推定」。實按何側，尚難確知。
+- 修正以 Tab 移焦至控制項後 Shift 不應之誤。按 Shift+Tab 仍可移回前項。
 
 ## v0.2 新增與修訂
 
@@ -29,7 +34,7 @@
 | 同時按下 | 今所並按之鍵數，及本次並按最多之數。 |
 | 總觸發次數 | 凡測試時所收之 `keydown` 皆計之，雖配列中無此鍵亦然。長按所生之連發，預設亦計。關閉此項，則此後之連發不入總數與 APM。 |
 | APM | 取近一秒之觸發次數乘以六十，以估每分鐘操作之數。每觸即校其峰值。曲線每半秒取樣一次，示近六十秒之變。 |
-| 最近按鍵 | 示瀏覽器所報之原 `code` 與 `location`。辨修飾鍵之左右，先據其位，次據鍵碼。兩者皆不足以辨，則存疑。 |
+| 最近按鍵 | 示瀏覽器所報之原 `code` 與 `location`。辨修飾鍵之左右，先據 `location`，次據明示左右之 `code`。兩者皆不足以辨，則惟 Shift 推定為右，餘者存疑。 |
 
 Caps Lock、Num Lock 及 Scroll Lock 三燈，皆據瀏覽器所報之狀態。媒體鍵、擷取螢幕鍵及若干快捷鍵，或為系統、瀏覽器所截。頁面未得其訊，尚不足以斷鍵之損壞。
 

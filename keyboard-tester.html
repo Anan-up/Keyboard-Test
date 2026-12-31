@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>键盘测试器 v0.2 · 108 / 104 / 87 键</title>
+<title>键盘测试器 v0.2.1 · 108 / 104 / 87 键</title>
 <style>
   :root {
     --bg: #f5f7fb;
@@ -751,13 +751,25 @@
     }
   }
 
-  // 部分输入法会误报左右修饰键，优先使用明确的位置，无法区分时不猜测。
+  // 部分输入法转发右 Shift 时只保留 key，丢失物理键码和左右位置。
+  function isUnlocatedShift(e) {
+    return e.key === "Shift" && e.location === 0 &&
+      (!e.code || e.code === "Unidentified" || e.code === "Shift");
+  }
+
   const modifiers = new Set(["Shift", "Control", "Alt", "Meta"]);
   function resolveCode(e) {
     const name = e.key === "AltGraph" ? "Alt" : e.key;
     if (modifiers.has(name)) {
       if (e.location === 1) return name + "Left";
       if (e.location === 2) return name + "Right";
+    }
+    if (isUnlocatedShift(e)) {
+      // 松开或连发时优先匹配唯一按住的一侧。新按下时沿用 v0.1 的右侧推定。
+      if ((e.type === "keyup" || e.repeat) && held.has("ShiftLeft") && !held.has("ShiftRight")) {
+        return "ShiftLeft";
+      }
+      return "ShiftRight";
     }
     if (e.location === 3 && e.code === "Enter") return "NumpadEnter";
     return e.code;
@@ -768,7 +780,7 @@
     "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown",
     ...Array.from({ length: 12 }, (_, i) => "F" + (i + 1)),
   ]);
-  const controlKeys = new Set(["Tab", "Space", "Enter", "NumpadEnter", "ShiftLeft", "ShiftRight"]);
+  const controlKeys = new Set(["Tab", "Space", "Enter", "NumpadEnter"]);
   const repeatOption = byId("countRepeat");
   const last = byId("last");
   const diagnostics = byId("diagnostics");
@@ -777,10 +789,11 @@
     syncLocks(e);
     const code = resolveCode(e);
 
-    // Tab 可进入控件。按钮和复选框保留原生键盘操作，其余按键返回测试。
+    const isShift = code === "ShiftLeft" || code === "ShiftRight";
+    // 在控件上仍测试 Shift，但保留焦点，让 Shift+Tab 正常导航。
     if (e.target instanceof HTMLElement && e.target.matches("button, input")) {
       if (controlKeys.has(code)) return;
-      e.target.blur();
+      if (!isShift) e.target.blur();
     }
     // 关闭 Num Lock 后，小键盘仍上报原物理键码，但可能执行翻页或滚动操作。
     if (preventKeys.has(code) || (e.location === 3 && preventKeys.has(e.key)) ||
@@ -803,8 +816,10 @@
       }
     }
     if (!e.repeat) {
-      last.textContent = el ? el.dataset.label : (e.key || "未知");
-      diagnostics.textContent = (e.code || "空") + " · 位置 " + e.location;
+      const side = isShift ? (code === "ShiftRight" ? "右 " : "左 ") : "";
+      last.textContent = el ? side + el.dataset.label : (e.key || "未知");
+      const raw = (e.code || "空") + " · 位置 " + e.location;
+      diagnostics.textContent = isUnlocatedShift(e) ? "推定 · " + raw : raw;
       diagnostics.title = diagnostics.textContent;
       last.title = last.textContent + " · " + diagnostics.textContent;
     }
